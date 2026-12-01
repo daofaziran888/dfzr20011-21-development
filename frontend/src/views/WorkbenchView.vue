@@ -10,6 +10,15 @@
         <button v-if="!onlineStatus && hasOfflineQueue" class="btn" data-testid="sync-now" type="button" @click="triggerSync">
           同步离线数据({{ offlineQueueCount }})
         </button>
+        <button
+          v-if="meta.key === 'water_sample'"
+          class="btn primary"
+          data-testid="goto-retest-pickup"
+          type="button"
+          @click="router.push('/retest_pickup')"
+        >
+          样瓶复测领取单 · 定位待复测读数
+        </button>
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
@@ -47,6 +56,7 @@
           <th v-for="column in meta.fields" :key="column">{{ column }}</th>
           <th>当前状态</th>
           <th>可执行动作</th>
+          <th v-if="meta.key === 'water_sample'">复测入口</th>
         </tr>
       </thead>
       <tbody>
@@ -65,9 +75,19 @@
               {{ action }}
             </button>
           </td>
+          <td v-if="meta.key === 'water_sample'" class="row-actions">
+            <button
+              class="link"
+              type="button"
+              :data-testid="`locate-retest-${row.id}`"
+              @click="locateRetest(row)"
+            >
+              按登记编号定位复测
+            </button>
+          </td>
         </tr>
         <tr v-if="!rows.length">
-          <td :colspan="meta.fields.length + 2" class="empty-state">
+          <td :colspan="meta.fields.length + (meta.key === 'water_sample' ? 3 : 2)" class="empty-state">
             暂无{{ meta.name }}数据，可先登记{{ meta.entity }}
           </td>
         </tr>
@@ -99,6 +119,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 import {
   createEntry,
@@ -111,6 +132,7 @@ import type { EntryRow } from '@/data/types'
 import { enqueueOffline, isOnline, getOfflineQueue, syncOfflineQueue } from '@/utils/offline-queue'
 
 const props = defineProps<{ moduleKey: string }>()
+const router = useRouter()
 const meta = moduleMeta(props.moduleKey)
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
@@ -194,6 +216,12 @@ async function runAction(action: string, row: EntryRow) {
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '操作失败'
   }
+}
+
+/** 水质采样行 → 样瓶复测领取单：按该行原登记编号定位复测状态 */
+function locateRetest(row: EntryRow) {
+  const registration = String(row['登记编号'] ?? '')
+  void router.push({ path: '/retest_pickup', query: registration ? { registration } : {} })
 }
 
 let requestNumber = 0

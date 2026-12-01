@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 
 /** PWA Service Worker：缓存静态资源，支持离线访问 */
-const CACHE_NAME = 'watershed-patrol-v1'
+const CACHE_NAME = 'watershed-patrol-v2'
 
 const STATIC_ASSETS = [
   '/',

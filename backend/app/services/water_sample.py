@@ -12,7 +12,7 @@ class WaterSampleService(BaseModuleService):
     ENTITY = "采样记录"
     OPERATION_TERM = "登记采样"
     ACTION_HOLD = None
-    LIST_FIELDS = ["采样点", "pH值", "溶解氧", "浊度值", "登记编号", "负责人", "生效版本", "备注说明"]
+    LIST_FIELDS = ["采样点", "采样日期", "pH值", "溶解氧", "浊度值", "登记编号", "样瓶编号", "河段", "负责人", "生效版本", "备注说明"]
     REQUIRED_FIELDS = ["采样点", "pH值", "溶解氧"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
     ACTION_RULES = {"登记采样": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
